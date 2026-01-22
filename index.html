@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winnolas - General Ledger</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="global-header">
+    <div class="header-left">
+        <div class="menu-icon"><i class="fa-solid fa-bars"></i></div>
+        <div class="brand-container">
+            <div class="brand-name">winnolas<span class="tm-symbol">&trade;</span></div>
+        </div>
+        <div class="nav-btn"><i class="fa-solid fa-house"></i> AGENCY</div>
+        <div class="nav-btn"><i class="fa-solid fa-clock-rotate-left"></i> RECENT TABS</div>
+        <div class="nav-btn"><i class="fa-regular fa-circle-user"></i> JOHN DOE</div>
+    </div>
+    <div class="header-right">
+        <div class="icon-btn"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <div class="icon-btn"><i class="fa-regular fa-envelope"></i></div>
+        <div class="icon-btn"><i class="fa-regular fa-bell"></i></div>
+        <div class="user-profile-circle"><i class="fa-solid fa-user-circle"></i></div>
+    </div>
+</header>
+
+<div class="page-header-strip">
+    <h1 class="page-title">GENERAL LEDGER</h1>
+    
+    <div class="header-actions-group">
+        <div class="action-btn" onclick="openReportsSidebar()">
+            <div class="action-circle"><i class="fa-solid fa-file-lines"></i></div>
+            <span class="action-label">Report</span>
+        </div>
+
+        <a href="index.html" style="text-decoration: none;">
+            <div class="action-btn close-btn">
+                <div class="action-circle"><i class="fa-solid fa-xmark"></i></div>
+                <span class="action-label">CLOSE</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+<main class="main-wrapper">
+    <div class="content-card">
+        
+        <div class="ledger-filter-row">
+            <div class="filter-left">
+                <div class="date-range-group">
+                    <div class="input-wrapper">
+                        <label for="dateFrom">From</label>
+                        <input type="date" id="dateFrom" class="ledger-date-input">
+                    </div>
+                    <span class="date-separator">-</span>
+                    <div class="input-wrapper">
+                        <label for="dateTo">To</label>
+                        <input type="date" id="dateTo" class="ledger-date-input">
+                    </div>
+                </div>
+
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" class="custom-checkbox">
+                    <span class="checkbox-label">exclude accounts with zero balance</span>
+                </label>
+            </div>
+            <div class="filter-right">
+                <button class="btn-ledger btn-reset" onclick="resetDates()">RESET</button>
+                <button class="btn-ledger btn-apply" onclick="applyLedgerFilter()">APPLY</button>
+            </div>
+        </div>
+
+        <div id="emptyStateBox" class="ledger-instruction-area" onclick="openAccountModal()">
+            <div class="book-icon"><i class="fa-solid fa-book-open"></i></div>
+            <div class="instruction-main">Click here to Select an Account</div>
+            <div class="instruction-sub">Default date range: Current Month</div>
+        </div>
+
+        <div id="selectedStateBox" class="selected-account-card" style="display: none;" onclick="openAccountModal()">
+            
+            <div class="selected-icon-circle">
+                <i id="selectedAccountIconTag" class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
+
+            <div class="selected-details">
+                <div class="lbl-selected">Selected Account:</div>
+                <h2 id="displayAccountName" class="display-acc-name">Account Name</h2>
+                <div id="displayAccountPath" class="display-acc-path">Path > To > Account</div>
+            </div>
+            <div class="change-btn">
+                <i class="fa-solid fa-pen"></i> Change
+            </div>
+        </div>
+
+        <div class="ledger-table-header">
+            <div class="col col-date">Date</div>
+            <div class="col col-desc">Description</div>
+            <div class="col col-num">Beginning</div>
+            <div class="col col-num">Debit</div>
+            <div class="col col-num">Credit</div>
+            <div class="col col-num">Ending</div>
+        </div>
+
+        <div class="ledger-body">
+            <div class="no-account-text">No accounts selected</div>
+        </div>
+
+    </div>
+</main>
+
+<div id="accountModal" class="modal-overlay">
+    <div class="modal-wrapper">
+        <div class="modal-header">
+            <h3 class="modal-title">Select Account</h3>
+            <div class="close-modal-icon" onclick="closeAccountModal()"><i class="fa-solid fa-xmark"></i></div>
+        </div>
+
+        <div class="modal-search-area">
+            <input type="text" id="accountSearchInput" class="modal-search-input" placeholder="Search accounts..." onkeyup="filterAccounts()">
+            <button class="modal-search-btn" onclick="filterAccounts()"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+        </div>
+
+        <div class="modal-count-row" id="accountCountLabel">
+            <i class="fa-solid fa-list-ul"></i> Found 0 account(s)
+        </div>
+
+        <div id="accountListContainer" class="account-list-container">
+            </div>
+
+        <div class="modal-footer">
+            <div class="footer-info"><i class="fa-solid fa-circle-info"></i> Click on an account to select it</div>
+            <button class="btn-cancel" onclick="closeAccountModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="warningModal" class="modal-overlay" style="z-index: 3000;">
+    <div class="warning-modal-box">
+        <div class="warning-icon-circle">
+            <i class="fa-solid fa-exclamation"></i>
+        </div>
+        <h3 class="warning-title">Missing Account</h3>
+        <p class="warning-message">Please select an account before proceeding.</p>
+        <button class="btn-warning-ok" onclick="closeWarningModal()">OK</button>
+    </div>
+</div>
+
+<div id="reportsSidebar" class="reports-sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-title">
+            <i class="fa-solid fa-file-lines"></i> REPORTS
+        </div>
+        <div class="sidebar-close" onclick="closeReportsSidebar()">
+            <i class="fa-solid fa-xmark"></i>
+        </div>
+    </div>
+    
+    <div class="sidebar-content">
+        
+        <div class="sidebar-section-title">Excel Export</div>
+        
+        <div class="sidebar-item">
+            <div class="sidebar-icon green-icon">
+                <i class="fa-solid fa-file-excel"></i>
+            </div>
+            <div class="sidebar-text">General Ledger</div>
+        </div>
+
+        <div class="sidebar-section-title">Report</div>
+
+        <div class="sidebar-item">
+            <div class="sidebar-icon teal-icon">
+                <i class="fa-solid fa-book"></i>
+            </div>
+            <div class="sidebar-text">General Ledger</div>
+        </div>
+
+        <div class="sidebar-item">
+            <div class="sidebar-icon teal-icon">
+                <i class="fa-solid fa-coins"></i> </div>
+            <div class="sidebar-text">Cash Flow Report</div>
+        </div>
+
+        <div class="sidebar-item">
+            <div class="sidebar-icon teal-icon">
+                <i class="fa-solid fa-scale-balanced"></i> </div>
+            <div class="sidebar-text">Financial Position Report</div>
+        </div>
+
+        <div class="sidebar-item">
+            <div class="sidebar-icon teal-icon">
+                <i class="fa-solid fa-chart-pie"></i> </div>
+            <div class="sidebar-text">Equity Report</div>
+        </div>
+
+        <div class="sidebar-item">
+            <div class="sidebar-icon teal-icon">
+                <i class="fa-solid fa-chart-line"></i> </div>
+            <div class="sidebar-text">Income Expense Report</div>
+        </div>
+
+    </div>
+</div>
+
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="closeReportsSidebar()"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
