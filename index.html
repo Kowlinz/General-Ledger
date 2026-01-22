@@ -46,55 +46,63 @@
 </div>
 
 <main class="main-wrapper">
-    <div class="content-card">
+    <div class="control-panel-card">
         
-        <div class="ledger-filter-row">
-            <div class="filter-left">
-                <div class="date-range-group">
-                    <div class="input-wrapper">
-                        <label for="dateFrom">From</label>
-                        <input type="date" id="dateFrom" class="ledger-date-input">
+        <div id="accountSelectorEmpty" class="account-selector-empty" onclick="openAccountModal()">
+            <div class="selector-content">
+                <div class="selector-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                <div class="selector-text">
+                    <span class="selector-title">Select General Ledger Account</span>
+                    <span class="selector-subtitle">Click here to search chart of accounts...</span>
+                </div>
+            </div>
+            <div class="selector-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        </div>
+
+        <div id="accountSelectorSelected" class="account-selector-filled" style="display: none;" onclick="openAccountModal()">
+            <div class="filled-content">
+                <div class="selected-icon-square">
+                    <i id="selectedIcon" class="fa-solid fa-folder-open"></i>
+                </div>
+                <div class="selected-info">
+                    <div class="lbl-top">SELECTED ACCOUNT</div>
+                    <div id="selectedName" class="val-name">Account Name</div>
+                    <div id="selectedPath" class="val-path">Path > To > Account</div>
+                </div>
+            </div>
+            <button class="btn-change-mini">CHANGE</button>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="filter-toolbar">
+            <div class="filter-group-left">
+                <div class="date-group">
+                    <div class="input-wrap">
+                        <span class="input-label">From</span>
+                        <input type="date" id="dateFrom" class="std-input">
                     </div>
-                    <span class="date-separator">-</span>
-                    <div class="input-wrapper">
-                        <label for="dateTo">To</label>
-                        <input type="date" id="dateTo" class="ledger-date-input">
+                    <span class="sep">-</span>
+                    <div class="input-wrap">
+                        <span class="input-label">To</span>
+                        <input type="date" id="dateTo" class="std-input">
                     </div>
                 </div>
 
-                <label class="checkbox-wrapper">
-                    <input type="checkbox" class="custom-checkbox">
-                    <span class="checkbox-label">exclude accounts with zero balance</span>
-                </label>
+                <div class="check-group">
+                    <input type="checkbox" id="zeroBalanceCheck">
+                    <label for="zeroBalanceCheck">Exclude zero balance</label>
+                </div>
             </div>
-            <div class="filter-right">
-                <button class="btn-ledger btn-reset" onclick="resetDates()">RESET</button>
-                <button class="btn-ledger btn-apply" onclick="applyLedgerFilter()">APPLY</button>
+
+            <div class="filter-group-right">
+                <button class="btn-reset" onclick="resetDates()">RESET</button>
+                <button class="btn-apply" onclick="applyLedgerFilter()">APPLY</button>
             </div>
         </div>
+    </div>
 
-        <div id="emptyStateBox" class="ledger-instruction-area" onclick="openAccountModal()">
-            <div class="book-icon"><i class="fa-solid fa-book-open"></i></div>
-            <div class="instruction-main">Click here to Select an Account</div>
-            <div class="instruction-sub">Default date range: Current Month</div>
-        </div>
-
-        <div id="selectedStateBox" class="selected-account-card" style="display: none;" onclick="openAccountModal()">
-            
-            <div class="selected-icon-circle">
-                <i id="selectedAccountIconTag" class="fa-solid fa-file-invoice-dollar"></i>
-            </div>
-
-            <div class="selected-details">
-                <div class="lbl-selected">Selected Account:</div>
-                <h2 id="displayAccountName" class="display-acc-name">Account Name</h2>
-                <div id="displayAccountPath" class="display-acc-path">Path > To > Account</div>
-            </div>
-            <div class="change-btn">
-                <i class="fa-solid fa-pen"></i> Change
-            </div>
-        </div>
-
+    <div id="ledgerResultsArea" style="display: none;">
         <div class="ledger-table-header">
             <div class="col col-date">Date</div>
             <div class="col col-desc">Description</div>
@@ -105,9 +113,12 @@
         </div>
 
         <div class="ledger-body">
-            <div class="no-account-text">No accounts selected</div>
-        </div>
+            </div>
+    </div>
 
+    <div id="initialInstructionMsg" class="initial-msg">
+        <i class="fa-solid fa-arrow-up"></i>
+        <span>Please select an account and click Apply to view data.</span>
     </div>
 </main>
 

@@ -40,10 +40,14 @@ const accountsData = [
 ];
 
 /* =========================================
+   STATE MANAGEMENT
+   ========================================= */
+let currentSelectedAccount = null;
+
+/* =========================================
    INITIALIZATION & DATE HANDLING
    ========================================= */
 
-// Sets the date inputs to the current day on page load
 function setDatesToToday() {
     const today = new Date();
     const formattedDate = today.toISOString().split('T')[0];
@@ -57,25 +61,27 @@ function setDatesToToday() {
     }
 }
 
-// Resets all filters, clears selections, and hides the ledger table
 function resetDates() {
     setDatesToToday();
-    const checkbox = document.querySelector('.custom-checkbox');
+    const checkbox = document.querySelector('#zeroBalanceCheck');
     if (checkbox) checkbox.checked = false;
 
-    const selectedBox = document.getElementById('selectedStateBox');
-    const emptyBox = document.getElementById('emptyStateBox');
-    if (selectedBox) selectedBox.style.display = 'none';
-    if (emptyBox) emptyBox.style.display = 'flex';
+    currentSelectedAccount = null;
 
-    const header = document.querySelector('.ledger-table-header');
+    // Switch View Back
+    document.getElementById('accountSelectorEmpty').style.display = 'flex';
+    document.getElementById('accountSelectorSelected').style.display = 'none';
+
+    // Hide Results
+    document.getElementById('ledgerResultsArea').style.display = 'none';
+    
+    // Show Helper Message
+    const msg = document.getElementById('initialInstructionMsg');
+    if(msg) msg.style.display = 'flex';
+
+    // Clear Table Data
     const body = document.querySelector('.ledger-body');
-
-    if (header) header.style.display = 'none';
-    if (body) {
-        body.style.display = 'none';
-        body.innerHTML = '';
-    }
+    if (body) body.innerHTML = '';
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -87,7 +93,6 @@ window.addEventListener('DOMContentLoaded', () => {
    ACCOUNT SELECTION & MODAL
    ========================================= */
 
-// Renders the list of accounts with visual hierarchy (padding and dashes)
 function renderAccounts(accounts) {
     const container = document.getElementById('accountListContainer');
     const countLabel = document.getElementById('accountCountLabel');
@@ -132,7 +137,6 @@ function renderAccounts(accounts) {
     });
 }
 
-// Filters the account list based on the search input
 function filterAccounts() {
     const input = document.getElementById('accountSearchInput');
     const filter = input.value.toLowerCase();
@@ -145,31 +149,30 @@ function filterAccounts() {
     renderAccounts(filteredData);
 }
 
-// Updates the UI with the selected account and assigns the correct icon
 function selectAccount(account) {
-    document.getElementById('displayAccountName').textContent = account.name;
-    document.getElementById('displayAccountPath').textContent = account.path;
+    // Save to Global
+    currentSelectedAccount = account;
 
-    const iconTag = document.getElementById('selectedAccountIconTag');
+    // Update Text in "Filled State"
+    document.getElementById('selectedName').textContent = account.name;
+    document.getElementById('selectedPath').textContent = account.path;
+
+    // Update Icon
+    const iconTag = document.getElementById('selectedIcon');
     const path = account.path.toLowerCase();
+    iconTag.className = 'fa-solid'; 
+    if (path.startsWith('asset')) iconTag.classList.add('fa-wallet');
+    else if (path.startsWith('liability')) iconTag.classList.add('fa-file-invoice-dollar');
+    else if (path.startsWith('capital')) iconTag.classList.add('fa-building-columns');
+    else if (path.startsWith('income')) iconTag.classList.add('fa-money-bill-trend-up');
+    else if (path.startsWith('expense')) iconTag.classList.add('fa-receipt');
+    else iconTag.classList.add('fa-folder-open');
 
-    if (path.startsWith('asset')) {
-        iconTag.className = 'fa-solid fa-wallet'; 
-    } else if (path.startsWith('liability') || path.startsWith('liabilities')) {
-        iconTag.className = 'fa-solid fa-file-invoice-dollar';
-    } else if (path.startsWith('capital') || path.startsWith('equity')) {
-        iconTag.className = 'fa-solid fa-building-columns';
-    } else if (path.startsWith('income') || path.startsWith('revenue')) {
-        iconTag.className = 'fa-solid fa-money-bill-trend-up';
-    } else if (path.startsWith('expense')) {
-        iconTag.className = 'fa-solid fa-receipt';
-    } else {
-        iconTag.className = 'fa-solid fa-folder-open';
-    }
+    // SWITCH VIEW: Hide "Empty Selector", Show "Filled Selector"
+    document.getElementById('accountSelectorEmpty').style.display = 'none';
+    document.getElementById('accountSelectorSelected').style.display = 'flex';
 
-    document.getElementById('emptyStateBox').style.display = 'none';
-    document.getElementById('selectedStateBox').style.display = 'flex';
-
+    // Close Modal
     closeAccountModal();
 }
 
@@ -188,7 +191,6 @@ function closeWarningModal() {
     if (modal) modal.style.display = 'none';
 }
 
-// Handles clicking outside modals to close them
 window.addEventListener('click', (event) => {
     const accountModal = document.getElementById('accountModal');
     const warningModal = document.getElementById('warningModal');
@@ -201,60 +203,125 @@ window.addEventListener('click', (event) => {
    LEDGER DATA & TABLE RENDERING
    ========================================= */
 
-// Returns dummy data for the ledger table
-function getDummyLedgerData() {
-    return [
-        { date: '2026-01-01', desc: 'Beginning Balance', beginning: 0, debit: 0, credit: 0, ending: 50000.00 },
-        { date: '2026-01-05', desc: 'Accounts Payable - Inv #1001', beginning: 50000.00, debit: 0, credit: 2500.00, ending: 47500.00 },
-        { date: '2026-01-08', desc: 'Service Revenue - Client A', beginning: 47500.00, debit: 15000.00, credit: 0, ending: 62500.00 },
-        { date: '2026-01-12', desc: 'Office Supplies Expense', beginning: 62500.00, debit: 0, credit: 450.75, ending: 62049.25 },
-        { date: '2026-01-15', desc: 'Bank Transfer - Withdrawal', beginning: 62049.25, debit: 0, credit: 5000.00, ending: 57049.25 },
-        { date: '2026-01-20', desc: 'Consulting Fee - Project X', beginning: 57049.25, debit: 8500.00, credit: 0, ending: 65549.25 },
-        { date: '2026-01-21', desc: 'Utility Bill Payment', beginning: 65549.25, debit: 0, credit: 1200.00, ending: 64349.25 }
-    ];
+// UPDATED: Added dates outside the 1-15 range for testing
+function getDummyLedgerData(account) {
+    if (!account) return [];
+
+    const path = account.path.toLowerCase();
+
+    // 1. ASSETS
+    if (path.startsWith('asset')) {
+        return [
+            { date: '2026-01-01', desc: 'Beginning Balance', beginning: 50000.00, debit: 0, credit: 0, ending: 50000.00 },
+            { date: '2026-01-08', desc: 'Service Revenue Collection', beginning: 50000.00, debit: 15000.00, credit: 0, ending: 65000.00 },
+            { date: '2026-01-15', desc: 'Payment for Supplies', beginning: 65000.00, debit: 0, credit: 2000.00, ending: 63000.00 },
+            // This should disappear if filtering 1-15
+            { date: '2026-01-20', desc: 'Late Month Withdrawal', beginning: 63000.00, debit: 0, credit: 5000.00, ending: 58000.00 }
+        ];
+    }
+    
+    // 2. LIABILITY
+    else if (path.startsWith('liability')) {
+        return [
+            { date: '2026-01-01', desc: 'Beginning Balance', beginning: 0.00, debit: 0, credit: 0, ending: 0.00 },
+            { date: '2026-01-05', desc: 'Bill Received - Vendor ABC', beginning: 0.00, debit: 0, credit: 12500.00, ending: 12500.00 },
+            // This should disappear if filtering 1-15
+            { date: '2026-01-20', desc: 'Partial Payment to Vendor', beginning: 12500.00, debit: 5000.00, credit: 0, ending: 7500.00 }
+        ];
+    }
+
+    // 3. CAPITAL
+    else if (path.startsWith('capital') || path.startsWith('equity')) {
+        return [
+            { date: '2026-01-01', desc: 'Beginning Balance', beginning: 100000.00, debit: 0, credit: 0, ending: 100000.00 },
+            { date: '2026-01-02', desc: 'Additional Investment', beginning: 100000.00, debit: 0, credit: 50000.00, ending: 150000.00 }
+        ];
+    }
+
+    // 4. INCOME
+    else if (path.startsWith('income') || path.startsWith('revenue')) {
+        return [
+            { date: '2026-01-01', desc: 'Beginning Balance', beginning: 0.00, debit: 0, credit: 0, ending: 0.00 },
+            { date: '2026-01-10', desc: 'Consulting Services - Client X', beginning: 0.00, debit: 0, credit: 8500.00, ending: 8500.00 },
+            // This should disappear if filtering 1-15
+            { date: '2026-01-25', desc: 'Product Sales - Bulk Order', beginning: 8500.00, debit: 0, credit: 12000.00, ending: 20500.00 }
+        ];
+    }
+
+    // 5. EXPENSE
+    else if (path.startsWith('expense')) {
+        return [
+            { date: '2026-01-01', desc: 'Beginning Balance', beginning: 0.00, debit: 0, credit: 0, ending: 0.00 },
+            { date: '2026-01-05', desc: 'Office Rent - Jan', beginning: 0.00, debit: 15000.00, credit: 0, ending: 15000.00 },
+            { date: '2026-01-12', desc: 'Internet & Utilities', beginning: 15000.00, debit: 3500.00, credit: 0, ending: 18500.00 },
+            // This should disappear if filtering 1-15
+            { date: '2026-01-28', desc: 'Team Lunch', beginning: 18500.00, debit: 1200.00, credit: 0, ending: 19700.00 }
+        ];
+    }
+
+    return [];
 }
 
-// Formats numbers as currency strings
 function formatCurrency(num) {
     if (num === 0) return '-'; 
     return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-// Validates selection, reveals the table, and populates it with data
+// UPDATED: Now filters by Date AND Zero Balance when "Apply" is clicked
 function applyLedgerFilter() {
-    const selectedBox = document.getElementById('selectedStateBox');
-    const isAccountSelected = selectedBox && selectedBox.style.display !== 'none';
-
-    if (!isAccountSelected) {
-        const modal = document.getElementById('warningModal');
-        if (modal) modal.style.display = 'flex';
+    // Check if account selected
+    if (!currentSelectedAccount) {
+        document.getElementById('warningModal').style.display = 'flex';
         return;
     }
 
-    const header = document.querySelector('.ledger-table-header');
-    const body = document.querySelector('.ledger-body');
+    // Hide Helper Msg
+    const msg = document.getElementById('initialInstructionMsg');
+    if(msg) msg.style.display = 'none';
 
-    if (header) header.style.display = 'grid';
+    // Show Results Wrapper
+    const resultsArea = document.getElementById('ledgerResultsArea');
+    if (resultsArea) resultsArea.style.display = 'flex';
+
+    // Get Data & Filters
+    const allData = getDummyLedgerData(currentSelectedAccount);
+    const dateFromVal = document.getElementById('dateFrom').value;
+    const dateToVal = document.getElementById('dateTo').value;
+    const hideZeroBalance = document.getElementById('zeroBalanceCheck').checked;
+
+    const filteredData = allData.filter(row => {
+        // Zero Balance Check
+        if (hideZeroBalance) {
+            if (row.beginning === 0 && row.debit === 0 && row.credit === 0 && row.ending === 0) return false;
+        }
+        // Date Check
+        if (!dateFromVal && !dateToVal) return true;
+        const rowDate = new Date(row.date);
+        const fromDate = dateFromVal ? new Date(dateFromVal) : new Date('1900-01-01');
+        const toDate = dateToVal ? new Date(dateToVal) : new Date('2100-01-01');
+        return rowDate >= fromDate && rowDate <= toDate;
+    });
+
+    const body = document.querySelector('.ledger-body');
     if (body) {
-        body.style.display = 'block';
-        body.style.paddingTop = '0';
+        // CLEAR PREVIOUS DATA - FIX #3
         body.innerHTML = '';
     }
 
-    const data = getDummyLedgerData();
+    if (filteredData.length === 0) {
+        body.innerHTML = '<div style="padding:40px; text-align:center; color:#999;">No records found matching criteria.</div>';
+        return;
+    }
 
-    data.forEach((row, index) => {
+    // Render
+    filteredData.forEach((row, index) => {
         const rowDiv = document.createElement('div');
         rowDiv.className = 'ledger-row';
         rowDiv.id = `row-${index}`;
-
         rowDiv.innerHTML = `
-            <div class="cell-date">
-                <span class="mobile-label">Date:</span>${row.date}
-            </div>
-            
+            <div class="cell-date"><span class="mobile-label">Date:</span>${row.date}</div>
             <div class="cell-desc">
-                <span class="mobile-label" style="margin-bottom:5px;">Description:</span>
+                <span class="mobile-label">Desc:</span>
                 <div class="desc-content-wrapper">
                     <span class="desc-text-display" id="text-${index}">${row.desc}</span>
                     <input type="text" class="desc-edit-input" id="input-${index}" value="${row.desc}" 
@@ -262,11 +329,10 @@ function applyLedgerFilter() {
                 </div>
                 <i class="fa-regular fa-pen-to-square action-icon" onclick="enableEdit(${index})"></i>
             </div>
-
-            <div class="cell-num"><span class="mobile-label">Beginning:</span>${formatCurrency(row.beginning)}</div>
-            <div class="cell-num num-positive"><span class="mobile-label">Debit:</span>${formatCurrency(row.debit)}</div>
-            <div class="cell-num num-negative"><span class="mobile-label">Credit:</span>${formatCurrency(row.credit)}</div>
-            <div class="cell-num" style="font-weight:700;"><span class="mobile-label">Ending:</span>${formatCurrency(row.ending)}</div>
+            <div class="cell-num"><span class="mobile-label">Beg:</span>${formatCurrency(row.beginning)}</div>
+            <div class="cell-num num-positive"><span class="mobile-label">Dr:</span>${formatCurrency(row.debit)}</div>
+            <div class="cell-num num-negative"><span class="mobile-label">Cr:</span>${formatCurrency(row.credit)}</div>
+            <div class="cell-num" style="font-weight:700;"><span class="mobile-label">End:</span>${formatCurrency(row.ending)}</div>
         `;
         body.appendChild(rowDiv);
     });
@@ -276,7 +342,6 @@ function applyLedgerFilter() {
    ROW EDITING FUNCTIONS
    ========================================= */
 
-// Switches a row description from text view to input view
 function enableEdit(index) {
     const textSpan = document.getElementById(`text-${index}`);
     const inputBox = document.getElementById(`input-${index}`);
@@ -288,7 +353,6 @@ function enableEdit(index) {
     }
 }
 
-// Saves the input value back to the text view
 function saveEdit(index) {
     const textSpan = document.getElementById(`text-${index}`);
     const inputBox = document.getElementById(`input-${index}`);
@@ -300,7 +364,6 @@ function saveEdit(index) {
     }
 }
 
-// Handles the Enter key to save changes
 function handleEnter(event, index) {
     if (event.key === 'Enter') {
         saveEdit(index);
@@ -311,7 +374,6 @@ function handleEnter(event, index) {
    REPORTS SIDEBAR
    ========================================= */
 
-// Opens the reports sidebar and overlay
 function openReportsSidebar() {
     const sidebar = document.getElementById('reportsSidebar');
     if (sidebar) sidebar.classList.add('active');
@@ -323,7 +385,6 @@ function openReportsSidebar() {
     }
 }
 
-// Closes the reports sidebar and overlay
 function closeReportsSidebar() {
     const sidebar = document.getElementById('reportsSidebar');
     if (sidebar) sidebar.classList.remove('active');
@@ -336,3 +397,11 @@ function closeReportsSidebar() {
         }, 300);
     }
 }
+
+window.addEventListener('click', (event) => {
+    const accountModal = document.getElementById('accountModal');
+    const warningModal = document.getElementById('warningModal');
+    
+    if (event.target === accountModal) closeAccountModal();
+    if (event.target === warningModal) closeWarningModal();
+});
