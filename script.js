@@ -203,7 +203,6 @@ window.addEventListener('click', (event) => {
    LEDGER DATA & TABLE RENDERING
    ========================================= */
 
-// UPDATED: Added dates outside the 1-15 range for testing
 function getDummyLedgerData(account) {
     if (!account) return [];
 
@@ -215,7 +214,6 @@ function getDummyLedgerData(account) {
             { date: '2026-01-01', desc: 'Beginning Balance', beginning: 50000.00, debit: 0, credit: 0, ending: 50000.00 },
             { date: '2026-01-08', desc: 'Service Revenue Collection', beginning: 50000.00, debit: 15000.00, credit: 0, ending: 65000.00 },
             { date: '2026-01-15', desc: 'Payment for Supplies', beginning: 65000.00, debit: 0, credit: 2000.00, ending: 63000.00 },
-            // This should disappear if filtering 1-15
             { date: '2026-01-20', desc: 'Late Month Withdrawal', beginning: 63000.00, debit: 0, credit: 5000.00, ending: 58000.00 }
         ];
     }
@@ -225,7 +223,6 @@ function getDummyLedgerData(account) {
         return [
             { date: '2026-01-01', desc: 'Beginning Balance', beginning: 0.00, debit: 0, credit: 0, ending: 0.00 },
             { date: '2026-01-05', desc: 'Bill Received - Vendor ABC', beginning: 0.00, debit: 0, credit: 12500.00, ending: 12500.00 },
-            // This should disappear if filtering 1-15
             { date: '2026-01-20', desc: 'Partial Payment to Vendor', beginning: 12500.00, debit: 5000.00, credit: 0, ending: 7500.00 }
         ];
     }
@@ -243,7 +240,6 @@ function getDummyLedgerData(account) {
         return [
             { date: '2026-01-01', desc: 'Beginning Balance', beginning: 0.00, debit: 0, credit: 0, ending: 0.00 },
             { date: '2026-01-10', desc: 'Consulting Services - Client X', beginning: 0.00, debit: 0, credit: 8500.00, ending: 8500.00 },
-            // This should disappear if filtering 1-15
             { date: '2026-01-25', desc: 'Product Sales - Bulk Order', beginning: 8500.00, debit: 0, credit: 12000.00, ending: 20500.00 }
         ];
     }
@@ -254,7 +250,6 @@ function getDummyLedgerData(account) {
             { date: '2026-01-01', desc: 'Beginning Balance', beginning: 0.00, debit: 0, credit: 0, ending: 0.00 },
             { date: '2026-01-05', desc: 'Office Rent - Jan', beginning: 0.00, debit: 15000.00, credit: 0, ending: 15000.00 },
             { date: '2026-01-12', desc: 'Internet & Utilities', beginning: 15000.00, debit: 3500.00, credit: 0, ending: 18500.00 },
-            // This should disappear if filtering 1-15
             { date: '2026-01-28', desc: 'Team Lunch', beginning: 18500.00, debit: 1200.00, credit: 0, ending: 19700.00 }
         ];
     }
@@ -267,7 +262,6 @@ function formatCurrency(num) {
     return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-// UPDATED: Now filters by Date AND Zero Balance when "Apply" is clicked
 function applyLedgerFilter() {
     // Check if account selected
     if (!currentSelectedAccount) {
@@ -304,7 +298,7 @@ function applyLedgerFilter() {
 
     const body = document.querySelector('.ledger-body');
     if (body) {
-        // CLEAR PREVIOUS DATA - FIX #3
+        // CLEAR PREVIOUS DATA
         body.innerHTML = '';
     }
 
